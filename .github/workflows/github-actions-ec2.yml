@@ -20,6 +20,9 @@ jobs:
           REMOTE_HOST: ${{ secrets.HOST_DNS }}
           REMOTE_USER: ${{ secrets.USERNAME }}
           TARGET: ${{ secrets.TARGET_DIR }}
+      
+
+          
 
       - name: Execute Commands on Server
         uses: appleboy/ssh-action@v1.0.3
@@ -33,7 +36,12 @@ jobs:
             sudo systemctl enable nginx
             sudo systemctl start nginx
 
+            sudo mkdir -p /var/www/html
+            sudo chown -R $USER:$USER /var/www/html
+
             sudo rm -rf /var/www/html/*
             sudo cp -r /home/ubuntu/website/* /var/www/html/
 
             sudo systemctl restart nginx
+
+           
