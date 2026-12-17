@@ -19,10 +19,7 @@ jobs:
           SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_KEY }}
           REMOTE_HOST: ${{ secrets.HOST_DNS }}
           REMOTE_USER: ${{ secrets.USERNAME }}
-          TARGET: ${{ secrets.TARGET_DIR }}
-      
-
-          
+          TARGET: /home/ubuntu/website
 
       - name: Execute Commands on Server
         uses: appleboy/ssh-action@v1.0.3
@@ -32,16 +29,14 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             sudo apt update
-            sudo apt install nginx -y
-            sudo systemctl enable nginx
-            sudo systemctl start nginx
+            sudo apt install -y nginx
+            sudo systemctl enable --now nginx
 
-            sudo mkdir -p /var/www/html
-            sudo chown -R $USER:$USER /var/www/html
+            sudo mkdir -p /var/www/html /home/ubuntu/website
+            sudo chown -R $USER:$USER /home/ubuntu/website
 
             sudo rm -rf /var/www/html/*
-            sudo cp -r /home/ubuntu/website/* /var/www/html/
+            sudo cp -r /home/ubuntu/website/. /var/www/html/
+            sudo chown -R www-data:www-data /var/www/html
 
-            sudo systemctl restart nginx
-
-           
+            sudo nginx -t && sudo systemctl reload nginx
